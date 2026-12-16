@@ -275,9 +275,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : 'تعذر تسجيل الدخول. يرجى المحاولة مرة أخرى.'
-      );
+      const code = (err as { code?: string })?.code || '';
+      const msg = err instanceof Error ? err.message : String(err);
+      if (code === 'auth/unauthorized-domain' || msg.includes('auth/unauthorized-domain')) {
+        const currentHost =
+          typeof window !== 'undefined' ? window.location.hostname : '';
+        setAuthError(
+          `النطاق الحالي (${currentHost}) غير مضاف في قائمة النطاقات المصرح بها (Authorized domains) داخل مشروع Firebase (${import.meta.env.VITE_FIREBASE_PROJECT_ID || 'gen-lang-client-0031463282'}). يرجى إضافته من Firebase Console -> Authentication -> Settings -> Authorized domains ثم إعادة المحاولة.`
+        );
+      } else if (code === 'auth/popup-blocked' || msg.includes('auth/popup-blocked')) {
+        setAuthError(
+          'قام المتصفح بحظر نافذة تسجيل الدخول المنبثقة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع والمحاولة مرة أخرى.'
+        );
+      } else {
+        setAuthError(msg || 'تعذر تسجيل الدخول. يرجى المحاولة مرة أخرى.');
+      }
     }
   };
 
@@ -694,8 +706,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </p>
 
           {authError && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-900">
-              {authError}
+            <div className="mb-4 p-3.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-900 space-y-2 leading-relaxed">
+              <p>{authError}</p>
+              {authError.includes('Authorized domains') && typeof window !== 'undefined' && (
+                <div className="pt-1 space-y-1.5">
+                  <p className="font-mono-num bg-white border border-red-200 rounded px-2 py-1 text-slate-900 select-all" dir="ltr">
+                    {window.location.hostname}
+                  </p>
+                  <a
+                    href="https://console.firebase.google.com/project/gen-lang-client-0031463282/authentication/settings"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block font-semibold text-teal-800 underline hover:text-teal-900"
+                  >
+                    فتح إعدادات Authorized domains في Firebase Console
+                  </a>
+                </div>
+              )}
             </div>
           )}
 
