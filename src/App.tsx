@@ -134,11 +134,15 @@ function AppContent() {
       <main className="flex-1">
         <HeroSection
           instructor={siteContent.instructor}
+          linkedinUrl={siteContent.contact.linkedinUrl}
           onBookNow={() => scrollToSection('services')}
           onExploreCourse={() => scrollToSection('curriculum')}
         />
 
-        <AboutSection instructor={siteContent.instructor} />
+        <AboutSection
+          instructor={siteContent.instructor}
+          linkedinUrl={siteContent.contact.linkedinUrl}
+        />
 
         <ServicesSection
           services={siteContent.services}

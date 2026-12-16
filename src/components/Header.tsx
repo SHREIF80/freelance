@@ -25,7 +25,10 @@ export const Header: React.FC<HeaderProps> = ({ brandName, onBookClick }) => {
           href="#hero"
           className="font-display text-lg font-bold text-slate-900 tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded"
         >
-          {brandName}
+          {brandName}{' '}
+          <span dir="ltr" className="text-teal-700 font-semibold text-sm">
+            · Freelance
+          </span>
         </a>
 
         {/* Zone 2: Concise Single-Line Navigation Links */}

@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { Play, X } from 'lucide-react';
+import { ExternalLink, Linkedin, Play, X } from 'lucide-react';
 import type { InstructorProfile } from '../types/course';
 
 interface AboutSectionProps {
   instructor: InstructorProfile;
+  linkedinUrl?: string;
 }
 
-export const AboutSection: React.FC<AboutSectionProps> = ({ instructor }) => {
+export const AboutSection: React.FC<AboutSectionProps> = ({ instructor, linkedinUrl }) => {
   const [showVideo, setShowVideo] = useState(false);
+  const validLinkedin = linkedinUrl && /^https?:\/\//i.test(linkedinUrl) ? linkedinUrl : '';
 
   return (
     <section id="about" className="py-16 lg:py-20 bg-slate-50 border-b border-slate-200">
@@ -44,21 +46,41 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ instructor }) => {
               ))}
             </ul>
 
-            <div className="mt-7 pt-6 border-t border-slate-200">
-              <p className="text-xs font-semibold text-slate-500 mb-3">
-                مبادرات وجهات تدريبية وتعاون مهني
-              </p>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-800">
-                {instructor.organizations.map((org, idx) => (
-                  <React.Fragment key={org}>
-                    <span>{org}</span>
-                    {idx < instructor.organizations.length - 1 && (
-                      <span aria-hidden="true" className="text-slate-300">
-                        ·
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))}
+            <div className="mt-7 pt-6 border-t border-slate-200 space-y-5">
+              <div>
+                <p className="text-xs font-semibold text-slate-500 mb-3">
+                  مبادرات وجهات تدريبية وتعاون مهني
+                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-800">
+                  {instructor.organizations.map((org, idx) => (
+                    <React.Fragment key={org}>
+                      <span>{org}</span>
+                      {idx < instructor.organizations.length - 1 && (
+                        <span aria-hidden="true" className="text-slate-300">
+                          ·
+                        </span>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <p dir="ltr" className="text-xs font-medium text-slate-600">
+                  {instructor.titleEn}
+                </p>
+                {validLinkedin && (
+                  <a
+                    href={validLinkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 hover:border-teal-700 hover:text-teal-700 transition-colors"
+                  >
+                    <Linkedin className="w-4 h-4 text-teal-700" />
+                    <span>الملف المهني على LinkedIn</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
               </div>
             </div>
           </div>

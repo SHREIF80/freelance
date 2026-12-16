@@ -74,7 +74,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
               </div>
             </div>
 
-            <div className="shrink-0">
+            <div className="shrink-0 flex flex-wrap items-center gap-3">
               <a
                 href={whatsappUrl}
                 target="_blank"
@@ -84,6 +84,17 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
                 <MessageCircle className="w-5 h-5" />
                 <span>تواصل عبر واتساب</span>
               </a>
+              {contact.linkedinUrl && /^https?:\/\//i.test(contact.linkedinUrl) && (
+                <a
+                  href={contact.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-3.5 bg-slate-800 text-white border border-slate-700 text-sm sm:text-base font-semibold rounded-lg hover:border-teal-400 hover:text-teal-300 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                >
+                  <Linkedin className="w-5 h-5 text-teal-400" />
+                  <span>LinkedIn</span>
+                </a>
+              )}
             </div>
           </div>
         </div>

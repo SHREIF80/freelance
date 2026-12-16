@@ -1,19 +1,22 @@
 import React, { useState } from 'react';
-import { ArrowLeft, BookOpen, UserCheck } from 'lucide-react';
+import { ArrowLeft, BookOpen, Linkedin, UserCheck } from 'lucide-react';
 import type { InstructorProfile } from '../types/course';
 
 interface HeroSectionProps {
   instructor: InstructorProfile;
+  linkedinUrl?: string;
   onBookNow: () => void;
   onExploreCourse: () => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   instructor,
+  linkedinUrl,
   onBookNow,
   onExploreCourse,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
+  const validLinkedin = linkedinUrl && /^https?:\/\//i.test(linkedinUrl) ? linkedinUrl : '';
 
   return (
     <section id="hero" className="bg-white border-b border-slate-200">
@@ -22,7 +25,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Right Column (RTL Primary): Proposition & CTAs */}
           <div className="lg:col-span-7 flex flex-col justify-center">
             <p className="text-sm font-medium text-teal-700 mb-3">
-              {instructor.nameAr} · {instructor.titleAr}
+              {instructor.nameAr} · {instructor.titleAr} · <span dir="ltr">Freelance Trainer</span>
             </p>
 
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold text-slate-900 leading-[1.22] mb-5">
@@ -55,6 +58,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <BookOpen className="w-4 h-4 text-teal-700" />
                 <span>اكتشف محتوى الكورس</span>
               </button>
+
+              {validLinkedin && (
+                <a
+                  href={validLinkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-3.5 bg-white text-slate-800 text-sm sm:text-base font-medium rounded-lg border border-slate-300 hover:border-teal-700 hover:text-teal-700 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                >
+                  <Linkedin className="w-4 h-4 text-teal-700" />
+                  <span>LinkedIn</span>
+                </a>
+              )}
             </div>
           </div>
 
@@ -64,7 +79,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {!imgFailed && instructor.photoUrl ? (
                 <img
                   src={instructor.photoUrl}
-                  alt={`المهندس ${instructor.nameAr} — مدرب العمل الحر وتطوير المسار المهني`}
+                  alt={`المهندس ${instructor.nameAr} — مدرب العمل الحر Freelance وتطوير المسار المهني`}
                   referrerPolicy="no-referrer"
                   onError={() => setImgFailed(true)}
                   className="w-full h-full object-cover object-top"
@@ -78,7 +93,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               )}
 
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-transparent p-5 text-white">
-                <p className="font-display text-base font-bold">{instructor.nameAr}</p>
+                <p className="font-display text-base font-bold">
+                  {instructor.nameAr} · <span dir="ltr" className="text-teal-300 font-medium text-sm">Freelance Mentor</span>
+                </p>
                 <p className="text-xs text-slate-200 mt-0.5">
                   {instructor.educationAr}
                 </p>
