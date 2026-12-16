@@ -1,0 +1,265 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 4 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'shreif.said2016@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+        'serviceType', 'serviceTitleAr', 'listedPriceUsd',
+        'upgradeClaim', 'upgradePreviousRef', 'upgradeApproved', 'finalPriceUsd',
+        'fullName', 'email', 'whatsapp', 'country',
+        'occupation', 'experienceLevel',
+        'consultationTopic', 'consultationQuestion',
+        'courseReason', 'skillsToOffer', 'workedOnPlatformsBefore', 'expectations',
+        'preferredDays', 'preferredTimeOfDay', 'preferredTimezone', 'scheduleNotes',
+        'surveyMotivation', 'surveyKnowledgeLevel', 'surveyHasSkill',
+        'surveyTargetPlatform', 'surveyBiggestChallenge', 'surveyPostCourseGoal',
+        'paymentMethod', 'paymentReference',
+        'status', 'agreedDateTime', 'confirmationSentAt', 'adminNotes',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'serviceType', 'serviceTitleAr', 'listedPriceUsd',
+        'upgradeClaim', 'upgradePreviousRef', 'upgradeApproved', 'finalPriceUsd',
+        'fullName', 'email', 'whatsapp', 'country',
+        'occupation', 'experienceLevel',
+        'consultationTopic', 'consultationQuestion',
+        'courseReason', 'skillsToOffer', 'workedOnPlatformsBefore', 'expectations',
+        'preferredDays', 'preferredTimeOfDay', 'preferredTimezone', 'scheduleNotes',
+        'surveyMotivation', 'surveyKnowledgeLevel', 'surveyHasSkill',
+        'surveyTargetPlatform', 'surveyBiggestChallenge', 'surveyPostCourseGoal',
+        'paymentMethod', 'paymentReference',
+        'status', 'agreedDateTime', 'confirmationSentAt', 'adminNotes',
+        'createdAt', 'updatedAt'
+      ])
+      && data.serviceType in ['consultation', 'essentials', 'professional']
+      && data.serviceTitleAr is string && data.serviceTitleAr.size() >= 2 && data.serviceTitleAr.size() <= 120
+      && data.listedPriceUsd is number && data.listedPriceUsd >= 0 && data.listedPriceUsd <= 1000
+      && data.upgradeClaim in ['none', 'from_consultation', 'from_essentials']
+      && data.upgradePreviousRef is string && data.upgradePreviousRef.size() <= 150
+      && data.upgradeApproved is bool
+      && data.finalPriceUsd is number && data.finalPriceUsd >= 0 && data.finalPriceUsd <= 1000
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 150 && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+      && data.whatsapp is string && data.whatsapp.size() >= 6 && data.whatsapp.size() <= 30
+      && data.country is string && data.country.size() >= 2 && data.country.size() <= 80
+      && data.occupation in ['student', 'employee', 'freelancer', 'business_owner', 'other', 'not_specified']
+      && data.experienceLevel in ['beginner', 'some_experience', 'experienced', 'not_specified']
+      && data.consultationTopic is string && data.consultationTopic.size() <= 200
+      && data.consultationQuestion is string && data.consultationQuestion.size() <= 1500
+      && data.courseReason is string && data.courseReason.size() <= 1000
+      && data.skillsToOffer is string && data.skillsToOffer.size() <= 1000
+      && data.workedOnPlatformsBefore in ['yes', 'no', 'exploring', 'not_specified']
+      && data.expectations is string && data.expectations.size() <= 1000
+      && data.preferredDays is list
+      && data.preferredDays.size() >= 1 && data.preferredDays.size() <= 7
+      && data.preferredDays[0] is string
+      && data.preferredDays.hasOnly(['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'])
+      && data.preferredTimeOfDay in ['morning', 'afternoon', 'evening', 'flexible']
+      && data.preferredTimezone is string && data.preferredTimezone.size() >= 2 && data.preferredTimezone.size() <= 100
+      && data.scheduleNotes is string && data.scheduleNotes.size() <= 1000
+      && data.surveyMotivation is string && data.surveyMotivation.size() <= 300
+      && data.surveyKnowledgeLevel is string && data.surveyKnowledgeLevel.size() <= 200
+      && data.surveyHasSkill is string && data.surveyHasSkill.size() <= 200
+      && data.surveyTargetPlatform is string && data.surveyTargetPlatform.size() <= 200
+      && data.surveyBiggestChallenge is string && data.surveyBiggestChallenge.size() <= 300
+      && data.surveyPostCourseGoal is string && data.surveyPostCourseGoal.size() <= 500
+      && data.paymentMethod in ['instapay', 'vodafone_cash', 'bank_transfer']
+      && data.paymentReference is string && data.paymentReference.size() <= 120
+      && data.status in [
+        'new_application',
+        'under_review',
+        'confirmed_awaiting_payment',
+        'payment_received',
+        'training_scheduled',
+        'completed',
+        'cancelled'
+      ]
+      && data.agreedDateTime is string && data.agreedDateTime.size() <= 200
+      && data.confirmationSentAt is string && data.confirmationSentAt.size() <= 60
+      && data.adminNotes is string && data.adminNotes.size() <= 2000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll(['instructor', 'services', 'payments', 'contact', 'updatedAt'])
+      && data.keys().hasOnly(['instructor', 'services', 'payments', 'contact', 'updatedAt'])
+      && data.instructor is map
+      && data.services is map
+      && data.payments is map
+      && data.contact is map
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminPaymentSettings(data) {
+      return data.keys().hasAll([
+        'paymentMobileNumber',
+        'showSharedMobileOnPublicSite',
+        'bankName',
+        'bankAccountHolder',
+        'bankAccountNumberOrIban',
+        'notificationEmail',
+        'whatsappNumber',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'paymentMobileNumber',
+        'showSharedMobileOnPublicSite',
+        'bankName',
+        'bankAccountHolder',
+        'bankAccountNumberOrIban',
+        'notificationEmail',
+        'whatsappNumber',
+        'updatedAt'
+      ])
+      && data.paymentMobileNumber is string && data.paymentMobileNumber.size() <= 30
+      && data.showSharedMobileOnPublicSite is bool
+      && data.bankName is string && data.bankName.size() <= 120
+      && data.bankAccountHolder is string && data.bankAccountHolder.size() <= 120
+      && data.bankAccountNumberOrIban is string && data.bankAccountNumberOrIban.size() <= 120
+      && data.notificationEmail is string && data.notificationEmail.size() <= 150
+      && data.whatsappNumber is string && data.whatsappNumber.size() <= 30
+      && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: applications ---
+    match /applications/{applicationId} {
+      allow get: if isValidId(applicationId) && isAdmin();
+      allow list: if isAdmin();
+
+      // Visitors can submit an individual training/consultation application without logging in,
+      // strictly locked to initial 'new_application' status, empty admin/confirmation fields,
+      // upgradeApproved == false, finalPriceUsd == listedPriceUsd, and server timestamps.
+      allow create: if isValidId(applicationId)
+        && isValidApplication(incoming())
+        && incoming().status == 'new_application'
+        && incoming().agreedDateTime == ''
+        && incoming().confirmationSentAt == ''
+        && incoming().adminNotes == ''
+        && incoming().upgradeApproved == false
+        && incoming().finalPriceUsd == incoming().listedPriceUsd
+        && (
+          (incoming().serviceType == 'consultation' && incoming().listedPriceUsd == 10 && incoming().upgradeClaim == 'none') ||
+          (incoming().serviceType == 'essentials' && incoming().listedPriceUsd == 20 && incoming().upgradeClaim in ['none', 'from_consultation']) ||
+          (incoming().serviceType == 'professional' && incoming().listedPriceUsd == 100 && incoming().upgradeClaim in ['none', 'from_consultation', 'from_essentials'])
+        )
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Action-Based Update Pattern (Admin only)
+      allow update: if isValidId(applicationId)
+        && isAdmin()
+        && isValidApplication(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'agreedDateTime',
+          'confirmationSentAt',
+          'adminNotes',
+          'upgradeApproved',
+          'finalPriceUsd',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(applicationId) && isAdmin();
+    }
+
+    // --- Collection: site_content ---
+    match /site_content/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if false;
+
+      allow create: if isValidId(docId)
+        && docId == 'main'
+        && isAdmin()
+        && isValidSiteContent(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(docId)
+        && docId == 'main'
+        && isAdmin()
+        && isValidSiteContent(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['instructor', 'services', 'payments', 'contact', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // --- Collection: admin_settings (Strictly Admin-Only Banking & Private Settings) ---
+    match /admin_settings/{docId} {
+      allow get: if isValidId(docId) && docId == 'payment' && isAdmin();
+      allow list: if false;
+
+      allow create: if isValidId(docId)
+        && docId == 'payment'
+        && isAdmin()
+        && isValidAdminPaymentSettings(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(docId)
+        && docId == 'payment'
+        && isAdmin()
+        && isValidAdminPaymentSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'paymentMobileNumber',
+          'showSharedMobileOnPublicSite',
+          'bankName',
+          'bankAccountHolder',
+          'bankAccountNumberOrIban',
+          'notificationEmail',
+          'whatsappNumber',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // --- Collection: admins ---
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // --- Startup Connection Check ---
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}

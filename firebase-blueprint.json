@@ -1,0 +1,376 @@
+{
+  "entities": {
+    "CourseApplication": {
+      "title": "CourseApplication",
+      "description": "Individual freelancing service booking (Consultation, Essentials, or Professional) and survey submission.",
+      "type": "object",
+      "properties": {
+        "serviceType": {
+          "type": "string",
+          "enum": ["consultation", "essentials", "professional"],
+          "description": "Selected individual training service"
+        },
+        "serviceTitleAr": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Arabic service title at submission time"
+        },
+        "listedPriceUsd": {
+          "type": "number",
+          "description": "Base service price in USD (10, 20, or 100)"
+        },
+        "upgradeClaim": {
+          "type": "string",
+          "enum": ["none", "from_consultation", "from_essentials"],
+          "description": "Whether applicant claims an upgrade discount from an earlier service"
+        },
+        "upgradePreviousRef": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Optional previous payment reference or email for upgrade verification"
+        },
+        "upgradeApproved": {
+          "type": "boolean",
+          "description": "Instructor approval flag for upgrade discount"
+        },
+        "finalPriceUsd": {
+          "type": "number",
+          "description": "Confirmed price in USD after any instructor-approved upgrade discount"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Applicant full name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Applicant email address"
+        },
+        "whatsapp": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30,
+          "description": "Applicant WhatsApp or mobile number"
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Applicant country of residence"
+        },
+        "occupation": {
+          "type": "string",
+          "enum": ["student", "employee", "freelancer", "business_owner", "other", "not_specified"],
+          "description": "Current occupation"
+        },
+        "experienceLevel": {
+          "type": "string",
+          "enum": ["beginner", "some_experience", "experienced", "not_specified"],
+          "description": "Current freelancing experience level"
+        },
+        "consultationTopic": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Main consultation topic (for consultation bookings)"
+        },
+        "consultationQuestion": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Short description of question or challenge (for consultation bookings)"
+        },
+        "courseReason": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Main reason for joining the course"
+        },
+        "skillsToOffer": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Skills or services applicant wants to offer"
+        },
+        "workedOnPlatformsBefore": {
+          "type": "string",
+          "enum": ["yes", "no", "exploring", "not_specified"],
+          "description": "Whether applicant worked on freelancing platforms before"
+        },
+        "expectations": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Applicant expectations from the course"
+        },
+        "preferredDays": {
+          "type": "array",
+          "description": "Preferred days of the week (1 to 7 items)"
+        },
+        "preferredTimeOfDay": {
+          "type": "string",
+          "enum": ["morning", "afternoon", "evening", "flexible"],
+          "description": "Preferred time of day for training sessions"
+        },
+        "preferredTimezone": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Preferred timezone or country"
+        },
+        "scheduleNotes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "General availability and scheduling notes"
+        },
+        "surveyMotivation": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Pre-course survey Q1: main motivation"
+        },
+        "surveyKnowledgeLevel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Pre-course survey Q2: knowledge level"
+        },
+        "surveyHasSkill": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Pre-course survey Q3: existing skill to offer online"
+        },
+        "surveyTargetPlatform": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Pre-course survey Q4: target freelancing platform"
+        },
+        "surveyBiggestChallenge": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Pre-course survey Q5: biggest challenge"
+        },
+        "surveyPostCourseGoal": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Pre-course survey Q6: goal after completing the course"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["instapay", "vodafone_cash", "bank_transfer"],
+          "description": "Selected payment method"
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional payment reference or transaction ID"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "new_application",
+            "under_review",
+            "confirmed_awaiting_payment",
+            "payment_received",
+            "training_scheduled",
+            "completed",
+            "cancelled"
+          ],
+          "description": "Booking workflow status managed manually by instructor"
+        },
+        "agreedDateTime": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Agreed date and time set by instructor upon confirmation"
+        },
+        "confirmationSentAt": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "ISO timestamp when confirmation email was dispatched"
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Private instructor notes"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "serviceType",
+        "serviceTitleAr",
+        "listedPriceUsd",
+        "upgradeClaim",
+        "upgradePreviousRef",
+        "upgradeApproved",
+        "finalPriceUsd",
+        "fullName",
+        "email",
+        "whatsapp",
+        "country",
+        "occupation",
+        "experienceLevel",
+        "consultationTopic",
+        "consultationQuestion",
+        "courseReason",
+        "skillsToOffer",
+        "workedOnPlatformsBefore",
+        "expectations",
+        "preferredDays",
+        "preferredTimeOfDay",
+        "preferredTimezone",
+        "scheduleNotes",
+        "surveyMotivation",
+        "surveyKnowledgeLevel",
+        "surveyHasSkill",
+        "surveyTargetPlatform",
+        "surveyBiggestChallenge",
+        "surveyPostCourseGoal",
+        "paymentMethod",
+        "paymentReference",
+        "status",
+        "agreedDateTime",
+        "confirmationSentAt",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Publicly readable website configuration (never contains private bank details).",
+      "type": "object",
+      "properties": {
+        "instructor": {
+          "type": "object",
+          "description": "Instructor profile fields"
+        },
+        "services": {
+          "type": "object",
+          "description": "Three individual training services and their editable curricula"
+        },
+        "payments": {
+          "type": "object",
+          "description": "Public payment method settings (shared mobile number only when explicitly enabled by admin; zero bank details)"
+        },
+        "contact": {
+          "type": "object",
+          "description": "Editable contact, WhatsApp, and social media links"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["instructor", "services", "payments", "contact", "updatedAt"]
+    },
+    "AdminPaymentSettings": {
+      "title": "AdminPaymentSettings",
+      "description": "Administrator-only private payment & banking configuration (strictly protected; never exposed publicly).",
+      "type": "object",
+      "properties": {
+        "paymentMobileNumber": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Single shared mobile number for both InstaPay and Vodafone Cash"
+        },
+        "showSharedMobileOnPublicSite": {
+          "type": "boolean",
+          "description": "Whether instructor has enabled displaying the shared mobile number publicly"
+        },
+        "bankName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Bank name (admin-only)"
+        },
+        "bankAccountHolder": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Bank account holder name (admin-only)"
+        },
+        "bankAccountNumberOrIban": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Bank account number or IBAN (admin-only)"
+        },
+        "notificationEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 150,
+          "description": "Instructor notification email"
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "WhatsApp contact number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "paymentMobileNumber",
+        "showSharedMobileOnPublicSite",
+        "bankName",
+        "bankAccountHolder",
+        "bankAccountNumberOrIban",
+        "notificationEmail",
+        "whatsappNumber",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit admin allowlist entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 150
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/applications/{applicationId}": {
+      "schema": {
+        "$ref": "#/entities/CourseApplication"
+      },
+      "description": "Individual training & consultation bookings. Public create with strict schema validation; admin-only read/update/delete."
+    },
+    "/site_content/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SiteContent"
+      },
+      "description": "Publicly readable site content document (docId='main'); admin-only create/update."
+    },
+    "/admin_settings/{docId}": {
+      "schema": {
+        "$ref": "#/entities/AdminPaymentSettings"
+      },
+      "description": "Private administrator-only payment and bank account settings (docId='payment'). Strictly admin-only read/write."
+    },
+    "/admins/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Admin role lookup documents."
+    }
+  }
+}

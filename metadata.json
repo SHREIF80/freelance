@@ -1,0 +1,8 @@
+{
+  "name": "شريف السعيد | دورة العمل الحر والتدريب الفردي",
+  "description": "الموقع الرسمي للمهندس شريف السعيد — استشارات فردية وبرامج تدريبية عملية في العمل الحر (دورة العمل الحر).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
