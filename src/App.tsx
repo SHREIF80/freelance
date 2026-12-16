@@ -125,9 +125,10 @@ function AppContent() {
   }
 
   return (
-    <div dir="rtl" className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div dir="rtl" className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#22262C]">
       <Header
         brandName={siteContent.instructor.nameAr}
+        photoUrl={siteContent.instructor.photoUrl}
         onBookClick={() => scrollToSection('services')}
       />
 
@@ -139,15 +140,15 @@ function AppContent() {
           onExploreCourse={() => scrollToSection('curriculum')}
         />
 
-        <AboutSection
-          instructor={siteContent.instructor}
-          linkedinUrl={siteContent.contact.linkedinUrl}
-        />
-
         <ServicesSection
           services={siteContent.services}
           selectedService={selectedService}
           onSelectService={handleSelectServiceAndScroll}
+        />
+
+        <AboutSection
+          instructor={siteContent.instructor}
+          linkedinUrl={siteContent.contact.linkedinUrl}
         />
 
         <CurriculumSection
@@ -165,6 +166,7 @@ function AppContent() {
       <ContactFooter
         instructor={siteContent.instructor}
         contact={siteContent.contact}
+        services={siteContent.services}
         onOpenAdmin={() => navigateTo('admin')}
       />
     </div>

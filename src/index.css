@@ -5,11 +5,36 @@
     --font-display: 'Cairo', system-ui, -apple-system, sans-serif;
     --font-sans: 'Tajawal', system-ui, -apple-system, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* 3Mobiya.com exact color system */
+    --navy: #22262c;
+    --dark-surface: #1b1e24;
+    --hero-base: #0d1016;
+    --gold: #e6a23c;
+    --gold-hover: #f0b85c;
+    --amber-deep: #c27a1a;
+    --teal-warm: #9a5b13;
+    --paper: #f6f4ef;
+    --paper-muted: #eee9df;
+    --cream-form: #fffaf3;
+    --line: #e6d9c4;
+    --line-strong: #d8c9b2;
+    --cream-border: #ecdcc4;
+
+    /* 3 Sector Card Highlight Pairs */
+    --ecom: #00b8d9;
+    --ecom-2: #6ee7f9;
+    --com: #84cc16;
+    --com-2: #c7f36b;
+    --ind: #f97316;
+    --ind-2: #fdba74;
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--paper);
+    color: var(--navy);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -21,15 +46,105 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+}
+
+/* 3Mobiya-faithful custom visual primitives & micro-motion */
+.sc-art-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent);
+  mask-image: linear-gradient(180deg, #000 35%, transparent);
+  pointer-events: none;
+}
+
+.sector-card-3m {
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.sector-card-3m:hover,
+.sector-card-3m:focus-visible {
+  transform: translateY(-6px);
+}
+
+.sc-gear {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scSpin 11s linear infinite;
+}
+
+.sc-gear-rev {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scSpin 7.5s linear infinite reverse;
+}
+
+.sc-float {
+  animation: scFloat 4.2s ease-in-out infinite;
+}
+
+.sc-pop {
+  animation: scFloat 3.4s ease-in-out infinite reverse;
+}
+
+.ap-flow {
+  stroke-dasharray: 7 9;
+  animation: apFlow 1.5s linear infinite;
+}
+
+.ap-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scSpin 26s linear infinite;
+}
+
+@keyframes scSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes apFlow {
+  to {
+    stroke-dashoffset: -32;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .sc-gear,
+  .sc-gear-rev,
+  .sc-float,
+  .sc-pop,
+  .ap-flow,
+  .ap-ring {
+    animation: none !important;
   }
 }

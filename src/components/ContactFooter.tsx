@@ -1,10 +1,15 @@
 import React from 'react';
 import { Linkedin, Lock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
-import type { ContactConfig, InstructorProfile } from '../types/course';
+import type { ContactConfig, InstructorProfile, ServiceDefinition } from '../types/course';
 
 interface ContactFooterProps {
   instructor: InstructorProfile;
   contact: ContactConfig;
+  services: {
+    consultation: ServiceDefinition;
+    essentials: ServiceDefinition;
+    professional: ServiceDefinition;
+  };
   onOpenAdmin: () => void;
 }
 
@@ -19,129 +24,156 @@ function buildWhatsAppUrl(rawPhone: string): string {
 export const ContactFooter: React.FC<ContactFooterProps> = ({
   instructor,
   contact,
+  services,
   onOpenAdmin,
 }) => {
   const whatsappUrl = buildWhatsAppUrl(contact.whatsappNumber);
-  const socialLinks = [
-    { label: 'LinkedIn', url: contact.linkedinUrl },
+  const validLinkedin =
+    contact.linkedinUrl && /^https?:\/\//i.test(contact.linkedinUrl) ? contact.linkedinUrl : '';
+  const extraSocials = [
     { label: 'Facebook', url: contact.facebookUrl },
     { label: 'YouTube', url: contact.youtubeUrl },
   ].filter((item) => item.url && /^https?:\/\//i.test(item.url));
 
   return (
     <>
-      <section id="contact" className="py-16 bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="bg-slate-900 text-white rounded-2xl p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="max-w-xl">
-              <p className="text-sm font-medium text-teal-300 mb-2">تواصل معي</p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold mb-3">
-                هل لديك استفسار قبل اختيار الخدمة المناسبة؟
-              </h2>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                يمكنك التواصل مباشرة عبر الواتساب أو البريد الإلكتروني للاستفسار عن محتوى الجلسات الفردية أو آلية الترقية بين الخدمات.
+      {/* 3Mobiya-style Dark Charcoal 3-Column Footer */}
+      <footer id="contact" className="bg-[#22262C] text-[#D4C9B7] border-t border-white/10 py-14">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-3 gap-10">
+          {/* Column 1: Brand + Direct Contact */}
+          <div>
+            <strong className="font-display block text-lg font-extrabold text-white mb-2">
+              {instructor.nameAr} ·{' '}
+              <span dir="ltr" className="text-[#E6A23C]">
+                Freelance
+              </span>
+            </strong>
+            <p className="text-sm text-[#C8BBA6] leading-relaxed mb-4">
+              {instructor.titleAr} — تدريب وتوجيه فردي مباشر أونلاين لبناء مسارك المهني في العمل الحر.
+            </p>
+            <div className="space-y-2 text-sm">
+              <a
+                href={`tel:${contact.whatsappNumber}`}
+                className="flex items-center gap-2 text-[#F6F4EF] hover:text-[#E6A23C] transition-colors"
+              >
+                <Phone className="w-4 h-4 text-[#E6A23C] shrink-0" />
+                <span dir="ltr" className="font-mono-num">
+                  {contact.phoneDisplay}
+                </span>
+              </a>
+              <a
+                href={`mailto:${contact.email}`}
+                className="flex items-center gap-2 text-[#F6F4EF] hover:text-[#E6A23C] transition-colors"
+              >
+                <Mail className="w-4 h-4 text-[#E6A23C] shrink-0" />
+                <span dir="ltr">{contact.email}</span>
+              </a>
+              <p className="flex items-center gap-2 text-xs text-[#C8BBA6] pt-1">
+                <MapPin className="w-4 h-4 text-[#E6A23C] shrink-0" />
+                <span>{contact.locationAr}</span>
               </p>
+            </div>
+          </div>
 
-              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-200">
-                <a
-                  href={`mailto:${contact.email}`}
-                  className="inline-flex items-center gap-2 hover:text-teal-300 transition-colors"
-                >
-                  <Mail className="w-4 h-4 text-teal-400" />
-                  <span dir="ltr">{contact.email}</span>
+          {/* Column 2: Training Services */}
+          <div>
+            <strong className="font-display block text-sm font-bold text-[#E6A23C] tracking-wide mb-3">
+              الخدمات التدريبية
+            </strong>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <a href="#services" className="hover:text-white transition-colors">
+                  {services.consultation.nameAr} (${services.consultation.priceUsd})
                 </a>
-                <span className="inline-flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-teal-400" />
-                  <span dir="ltr" className="font-mono-num">
-                    {contact.phoneDisplay}
-                  </span>
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-teal-400" />
-                  <span>{contact.locationAr}</span>
-                </span>
-                {contact.linkedinUrl && /^https?:\/\//i.test(contact.linkedinUrl) && (
+              </li>
+              <li>
+                <a href="#services" className="hover:text-white transition-colors">
+                  {services.essentials.nameAr} (${services.essentials.priceUsd})
+                </a>
+              </li>
+              <li>
+                <a href="#services" className="hover:text-white transition-colors">
+                  {services.professional.nameAr} (${services.professional.priceUsd})
+                </a>
+              </li>
+              <li>
+                <a href="#curriculum" className="hover:text-white transition-colors">
+                  تفاصيل المناهج والمحاور العملية
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Navigation, LinkedIn & Admin */}
+          <div>
+            <strong className="font-display block text-sm font-bold text-[#E6A23C] tracking-wide mb-3">
+              روابط وتواصل
+            </strong>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <a href="#about" className="hover:text-white transition-colors">
+                  منهجية التدريب وعن المدرب
+                </a>
+              </li>
+              <li>
+                <a href="#how-it-works" className="hover:text-white transition-colors">
+                  طريقة الحجز وطرق الدفع
+                </a>
+              </li>
+              <li>
+                <a href="#booking" className="hover:text-white transition-colors">
+                  تقديم طلب الالتحاق
+                </a>
+              </li>
+              {validLinkedin && (
+                <li>
                   <a
-                    href={contact.linkedinUrl}
+                    href={validLinkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 hover:text-teal-300 transition-colors"
+                    className="inline-flex items-center gap-2 text-[#E6A23C] hover:text-white transition-colors font-semibold"
                   >
-                    <Linkedin className="w-4 h-4 text-teal-400" />
-                    <span>LinkedIn</span>
+                    <Linkedin className="w-4 h-4" />
+                    <span>الملف الشخصي على LinkedIn</span>
                   </a>
-                )}
-              </div>
-            </div>
-
-            <div className="shrink-0 flex flex-wrap items-center gap-3">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3.5 bg-teal-600 text-white text-sm sm:text-base font-semibold rounded-lg hover:bg-teal-500 transition-colors inline-flex items-center gap-2.5 whitespace-nowrap"
-              >
-                <MessageCircle className="w-5 h-5" />
-                <span>تواصل عبر واتساب</span>
-              </a>
-              {contact.linkedinUrl && /^https?:\/\//i.test(contact.linkedinUrl) && (
-                <a
-                  href={contact.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-3.5 bg-slate-800 text-white border border-slate-700 text-sm sm:text-base font-semibold rounded-lg hover:border-teal-400 hover:text-teal-300 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-                >
-                  <Linkedin className="w-5 h-5 text-teal-400" />
-                  <span>LinkedIn</span>
-                </a>
+                </li>
               )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <footer className="bg-slate-950 text-slate-300 py-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div>
-            <p className="font-display text-base font-bold text-white">
-              {instructor.nameAr} · {instructor.nameEn}
-            </p>
-            <p className="text-xs text-slate-400 mt-1">{instructor.titleAr}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-5 text-xs">
-            {socialLinks.map((social) => (
-              <a
-                key={social.label}
-                href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-slate-300 hover:text-white transition-colors"
-              >
-                {social.label}
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="inline-flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>لوحة تحكم المدرب</span>
-            </button>
+              {extraSocials.map((social) => (
+                <li key={social.label}>
+                  <a
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors"
+                  >
+                    {social.label}
+                  </a>
+                </li>
+              ))}
+              <li className="pt-2">
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="inline-flex items-center gap-1.5 text-xs text-[#C8BBA6] hover:text-[#E6A23C] transition-colors"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>لوحة تحكم المدرب</span>
+                </button>
+              </li>
+            </ul>
           </div>
         </div>
       </footer>
 
-      {/* Floating WhatsApp Button (compact, <= 15% mobile height) */}
+      {/* Compact Floating WhatsApp Button (<= 15% mobile viewport height) */}
       <a
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="تواصل عبر واتساب"
-        className="fixed bottom-5 left-5 z-30 h-12 px-4 bg-teal-700 text-white rounded-full shadow-lg hover:bg-teal-800 transition-colors inline-flex items-center gap-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+        className="fixed bottom-5 left-5 z-30 h-12 px-4 bg-[#22262C] hover:bg-[#C27A1A] text-white border border-[#E6A23C]/70 rounded-full shadow-lg transition-colors inline-flex items-center gap-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6A23C]"
       >
-        <MessageCircle className="w-5 h-5" />
+        <MessageCircle className="w-5 h-5 text-[#E6A23C]" />
         <span className="hidden sm:inline">واتساب</span>
       </a>
     </>
