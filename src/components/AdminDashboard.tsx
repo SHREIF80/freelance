@@ -176,6 +176,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     provider: string | null;
     recipientMasked: string;
   } | null>(null);
+  const [apiDiagnostic, setApiDiagnostic] = useState<{
+    checked: boolean;
+    reachable: boolean;
+    status: number;
+    origin: string;
+  } | null>(null);
   const [testingEmail, setTestingEmail] = useState(false);
   const [testEmailFeedback, setTestEmailFeedback] = useState<{
     type: 'success' | 'error';
@@ -260,6 +266,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const refreshEmailStatus = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    fetch('/api/health')
+      .then((r) => parseJsonSafe<{ status?: string }>(r))
+      .then((parsed) => {
+        setApiDiagnostic({
+          checked: true,
+          reachable: Boolean(parsed.ok && parsed.data?.status === 'ok'),
+          status: parsed.status,
+          origin,
+        });
+      })
+      .catch(() => {
+        setApiDiagnostic({
+          checked: true,
+          reachable: false,
+          status: 0,
+          origin,
+        });
+      });
+
     fetch('/api/email-status')
       .then((r) =>
         parseJsonSafe<{
@@ -296,9 +322,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }>(resp);
 
       if (!parsed.data) {
+        const origin = typeof window !== 'undefined' ? window.location.origin : '';
         setTestEmailFeedback({
           type: 'error',
-          text: `تعذر الوصول إلى خادم البريد (رمز الاستجابة ${parsed.status}). أعد تحميل الصفحة أو تأكد من أنك على رابط التطبيق النشط حالياً ثم حاول مجدداً.`,
+          text: `تعذر الوصول إلى خادم البريد (الحالة: ${parsed.status} على النطاق: ${origin}). تأكد من فتح التطبيق من رابط التطوير النشط (ais-dev) وليس من معاينة ثابتة أو رابط قديم.`,
         });
         return;
       }
@@ -491,9 +518,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }>(resp);
 
       if (!parsed.data) {
+        const origin = typeof window !== 'undefined' ? window.location.origin : '';
         setConfirmationFeedback({
           type: 'error',
-          text: `تعذر الوصول إلى خادم إرسال البريد (رمز الاستجابة ${parsed.status}). أعد تحميل الصفحة أو تأكد من استخدام رابط التطبيق النشط حالياً ثم أعد المحاولة.`,
+          text: `تعذر الوصول إلى خادم إرسال البريد (الحالة: ${parsed.status} على النطاق: ${origin}). تأكد من فتح لوحة التحكم عبر رابط التطوير النشط (ais-dev) ثم أعد المحاولة.`,
         });
         setSendingConfirmation(false);
         return;
@@ -914,6 +942,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        {apiDiagnostic && !apiDiagnostic.reachable && (
+          <div
+            role="alert"
+            className="mb-6 p-4 bg-amber-50 border border-amber-300 rounded-xl text-xs sm:text-sm text-amber-950 flex items-start gap-3"
+          >
+            <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-bold">
+                تنبيه: خادم البريد الخلفي (/api/*) غير مستجيب على النطاق الحالي
+              </p>
+              <p className="leading-relaxed">
+                النطاق المفتوح حالياً هو{' '}
+                <code dir="ltr" className="font-mono-num bg-white px-1.5 py-0.5 rounded border border-amber-200">
+                  {apiDiagnostic.origin}
+                </code>{' '}
+                (استجابة <span className="font-mono-num">{apiDiagnostic.status}</span>). لإرسال الإشعارات وتأكيدات البريد، تأكد من فتح اللوحة عبر رابط التطوير المباشر النشط وإعادة النشر إذا كنت تستخدم رابط المشاركة.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Dashboard Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div className="inline-flex flex-wrap gap-1.5 p-1 bg-white border border-slate-200 rounded-xl">
