@@ -1,5 +1,5 @@
 import React from 'react';
-import { Lock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Linkedin, Lock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import type { ContactConfig, InstructorProfile } from '../types/course';
 
 interface ContactFooterProps {
@@ -60,6 +60,17 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
                   <MapPin className="w-4 h-4 text-teal-400" />
                   <span>{contact.locationAr}</span>
                 </span>
+                {contact.linkedinUrl && /^https?:\/\//i.test(contact.linkedinUrl) && (
+                  <a
+                    href={contact.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 hover:text-teal-300 transition-colors"
+                  >
+                    <Linkedin className="w-4 h-4 text-teal-400" />
+                    <span>LinkedIn</span>
+                  </a>
+                )}
               </div>
             </div>
 

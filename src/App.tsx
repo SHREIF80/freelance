@@ -39,7 +39,12 @@ function mergeSiteContent(remote: Partial<SiteContent>): SiteContent {
         ? remote.payments.methods
         : DEFAULT_SITE_CONTENT.payments.methods,
     },
-    contact: { ...DEFAULT_SITE_CONTENT.contact, ...(remote.contact || {}) },
+    contact: {
+      ...DEFAULT_SITE_CONTENT.contact,
+      ...(remote.contact || {}),
+      linkedinUrl:
+        remote.contact?.linkedinUrl?.trim() || DEFAULT_SITE_CONTENT.contact.linkedinUrl,
+    },
     updatedAt: remote.updatedAt || null,
   };
 }

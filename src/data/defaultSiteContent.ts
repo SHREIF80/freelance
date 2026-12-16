@@ -359,7 +359,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     phoneDisplay: '+20 106 529 9134',
     locationAr: 'المنصورة، مصر — تدريب فردي أونلاين لجميع الدول',
     facebookUrl: '',
-    linkedinUrl: '',
+    linkedinUrl: 'https://www.linkedin.com/in/sherif-el-said-16960b25/',
     youtubeUrl: '',
   },
 };
