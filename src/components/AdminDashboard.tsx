@@ -41,6 +41,7 @@ import {
   handleFirestoreError,
   OperationType,
 } from '../lib/firebase';
+import { parseJsonSafe } from '../lib/safeJson';
 import type {
   AdminPaymentSettings,
   ApplicationStatus,
@@ -260,9 +261,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const refreshEmailStatus = () => {
     fetch('/api/email-status')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data) setEmailStatus(data);
+      .then((r) =>
+        parseJsonSafe<{
+          configured: boolean;
+          provider: string | null;
+          recipientMasked: string;
+        }>(r)
+      )
+      .then((parsed) => {
+        if (parsed.ok && parsed.data) setEmailStatus(parsed.data);
       })
       .catch(() => {});
   };
@@ -280,13 +287,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           Authorization: `Bearer ${idToken}`,
         },
       });
-      const data = (await resp.json()) as {
+      const parsed = await parseJsonSafe<{
         ok?: boolean;
         emailSent?: boolean;
         provider?: string;
         recipientMasked?: string;
         error?: string;
-      };
+      }>(resp);
+
+      if (!parsed.data) {
+        setTestEmailFeedback({
+          type: 'error',
+          text: `تعذر الوصول إلى خادم البريد (رمز الاستجابة ${parsed.status}). أعد تحميل الصفحة أو تأكد من أنك على رابط التطبيق النشط حالياً ثم حاول مجدداً.`,
+        });
+        return;
+      }
+
+      const data = parsed.data;
       if (data.emailSent) {
         setTestEmailFeedback({
           type: 'success',
@@ -467,11 +484,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         }),
       });
 
-      const data = (await resp.json()) as {
+      const parsed = await parseJsonSafe<{
         ok?: boolean;
         emailSent?: boolean;
         error?: string;
-      };
+      }>(resp);
+
+      if (!parsed.data) {
+        setConfirmationFeedback({
+          type: 'error',
+          text: `تعذر الوصول إلى خادم إرسال البريد (رمز الاستجابة ${parsed.status}). أعد تحميل الصفحة أو تأكد من استخدام رابط التطبيق النشط حالياً ثم أعد المحاولة.`,
+        });
+        setSendingConfirmation(false);
+        return;
+      }
+
+      const data = parsed.data;
 
       if (!resp.ok || !data.emailSent) {
         setConfirmationFeedback({

@@ -9,6 +9,7 @@ import {
   Send,
 } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { parseJsonSafe } from '../lib/safeJson';
 import type {
   DayCode,
   ExperienceLevel,
@@ -265,16 +266,16 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           submittedAtIso: new Date().toISOString(),
         }),
       });
-      if (resp.ok) {
-        const data = (await resp.json()) as {
-          emailSent?: boolean;
-          instructorEmailSent?: boolean;
-          studentEmailSent?: boolean;
-          configured?: boolean;
-        };
-        instructorEmailSent = Boolean(data.instructorEmailSent ?? data.emailSent);
-        studentEmailSent = Boolean(data.studentEmailSent);
-        emailConfigured = Boolean(data.configured);
+      const parsed = await parseJsonSafe<{
+        emailSent?: boolean;
+        instructorEmailSent?: boolean;
+        studentEmailSent?: boolean;
+        configured?: boolean;
+      }>(resp);
+      if (parsed.ok && parsed.data) {
+        instructorEmailSent = Boolean(parsed.data.instructorEmailSent ?? parsed.data.emailSent);
+        studentEmailSent = Boolean(parsed.data.studentEmailSent);
+        emailConfigured = Boolean(parsed.data.configured);
       }
     } catch {
       // Application is already safely persisted in Firestore even if email endpoint fails
