@@ -701,38 +701,69 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">
             بوابة المدرب — تسجيل الدخول
           </h1>
-          <p className="text-sm text-slate-600 leading-relaxed mb-6">
+          <p className="text-sm text-slate-600 leading-relaxed mb-5">
             هذه اللوحة محمية ومخصصة للمهندس شريف السعيد لمراجعة طلبات الحجز، إرسال تأكيدات الدفع، وإدارة إعدادات الدفع والحساب البنكي.
           </p>
+
+          {typeof window !== 'undefined' && (
+            <div className="mb-5 p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 space-y-1.5">
+              <p>النطاق الحالي للمتصفح:</p>
+              <div className="flex items-center justify-between gap-2">
+                <code
+                  dir="ltr"
+                  className="font-mono-num bg-white border border-slate-200 rounded px-2 py-1 text-slate-900 select-all truncate"
+                >
+                  {window.location.hostname}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(window.location.hostname).catch(() => {});
+                  }}
+                  className="px-2.5 py-1 bg-white border border-slate-300 rounded text-slate-700 hover:bg-slate-100 shrink-0"
+                >
+                  نسخ
+                </button>
+              </div>
+            </div>
+          )}
 
           {authError && (
             <div className="mb-4 p-3.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-900 space-y-2 leading-relaxed">
               <p>{authError}</p>
               {authError.includes('Authorized domains') && typeof window !== 'undefined' && (
-                <div className="pt-1 space-y-1.5">
-                  <p className="font-mono-num bg-white border border-red-200 rounded px-2 py-1 text-slate-900 select-all" dir="ltr">
-                    {window.location.hostname}
-                  </p>
+                <div className="pt-1 space-y-2">
                   <a
                     href="https://console.firebase.google.com/project/gen-lang-client-0031463282/authentication/settings"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-block font-semibold text-teal-800 underline hover:text-teal-900"
                   >
-                    فتح إعدادات Authorized domains في Firebase Console
+                    إضافة النطاق الحالي في Firebase Console → Authorized domains
                   </a>
                 </div>
               )}
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleGoogleSignIn}
-            className="w-full py-3 px-4 bg-slate-900 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 transition-colors"
-          >
-            تسجيل الدخول بحساب Google المعتمد
-          </button>
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              className="w-full py-3 px-4 bg-slate-900 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 transition-colors"
+            >
+              تسجيل الدخول بحساب Google المعتمد
+            </button>
+
+            <a
+              href="/admin"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full py-2.5 px-4 text-center bg-white border border-slate-300 text-slate-800 text-xs font-medium rounded-lg hover:bg-slate-50 transition-colors"
+            >
+              فتح لوحة التحكم في تبويب مستقل
+            </a>
+          </div>
         </div>
       </div>
     );
