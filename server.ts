@@ -277,7 +277,7 @@ const UPGRADE_LABELS: Record<string, string> = {
 };
 
 function formatApplicationEmail(payload: ApplicationNotificationPayload) {
-  const subject = `New Freelancing Course Application – ${payload.fullName}`;
+  const subject = `تسجيل جديد في التدريب: ${payload.fullName} — ${payload.serviceTitleAr}`;
   const submittedAt = payload.submittedAtIso ? new Date(payload.submittedAtIso) : new Date();
   const formattedTime = submittedAt.toLocaleString('en-GB', {
     timeZone: 'Africa/Cairo',
@@ -341,22 +341,75 @@ function formatApplicationEmail(payload: ApplicationNotificationPayload) {
     )
     .join('');
 
+  const appUrl = (process.env.APP_URL || '').trim().replace(/\/$/, '');
+  const adminLinkHtml = appUrl
+    ? `<p style="margin-top:16px;"><a href="${escapeHtml(appUrl)}/admin" style="display:inline-block;padding:10px 18px;background:#0f172a;color:#ffffff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;">فتح لوحة التحكم لمراجعة الطلب</a></p>`
+    : '';
+
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;max-width:720px;margin:0 auto;padding:24px;background:#ffffff;color:#0f172a;">
       <div style="border-bottom:2px solid #0f172a;padding-bottom:16px;margin-bottom:20px;">
-        <h1 style="margin:0 0 6px;font-size:20px;color:#0f172a;">New Freelancing Training Application</h1>
-        <p style="margin:0;font-size:14px;color:#475569;">Submitted by <strong>${escapeHtml(payload.fullName)}</strong> for <strong>${escapeHtml(payload.serviceTitleAr)} ($${payload.listedPriceUsd})</strong></p>
+        <h1 style="margin:0 0 6px;font-size:20px;color:#0f172a;">تسجيل جديد — New Freelancing Application</h1>
+        <p style="margin:0;font-size:14px;color:#475569;">تقدم <strong>${escapeHtml(payload.fullName)}</strong> بطلب لخدمة <strong>${escapeHtml(payload.serviceTitleAr)} ($${payload.listedPriceUsd})</strong></p>
       </div>
       <table style="width:100%;border-collapse:collapse;border:1px solid #e2e8f0;font-size:14px;">
         ${htmlRows}
       </table>
-      <p style="margin-top:20px;font-size:12px;color:#64748b;">
-        Review and confirm this application in your Admin Dashboard before sending payment instructions.
+      ${adminLinkHtml}
+      <p style="margin-top:18px;font-size:12px;color:#64748b;">
+        ملاحظة: لم يتم تأكيد الحجز أو إرسال بيانات الدفع تلقائياً. يرجى مراجعة الطلب من لوحة التحكم وتأكيده قبل إرسال تعليمات الدفع.
       </p>
     </div>
   `;
 
-  const text = rows.map(([label, val]) => `${label}: ${val}`).join('\n');
+  const text = [
+    `تسجيل جديد في التدريب — ${payload.fullName}`,
+    ...rows.map(([label, val]) => `${label}: ${val}`),
+    ...(appUrl ? [`لوحة التحكم: ${appUrl}/admin`] : []),
+  ].join('\n');
+
+  return { subject, html, text };
+}
+
+function formatStudentAcknowledgmentEmail(payload: ApplicationNotificationPayload) {
+  const subject = `تم استلام طلبك بنجاح – ${payload.serviceTitleAr} | م. شريف السعيد`;
+
+  const html = `
+    <div dir="rtl" style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#ffffff;color:#0f172a;text-align:right;line-height:1.75;">
+      <div style="border-bottom:2px solid #0f172a;padding-bottom:14px;margin-bottom:18px;">
+        <h1 style="margin:0 0 6px;font-size:20px;color:#0f172a;">وصلتنا رسالتك وطلبك بنجاح</h1>
+        <p style="margin:0;font-size:14px;color:#475569;">أهلاً ${escapeHtml(payload.fullName)}، شكراً لتواصلك وتقديم طلبك عبر الموقع.</p>
+      </div>
+
+      <p style="margin:0 0 14px;font-size:15px;color:#1e293b;">
+        نؤكد لك استلام رسالتك وطلبك الخاص بخدمة <strong>${escapeHtml(payload.serviceTitleAr)}</strong> بنجاح، وسيقوم المهندس <strong>شريف السعيد</strong> بمراجعة بياناتك والرد عليك في أقرب وقت ممكن عبر الواتساب أو البريد الإلكتروني لتأكيد الموعد المناسب والخطوات التالية.
+      </p>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin:16px 0;font-size:14px;">
+        <p style="margin:4px 0;"><strong>رقم مرجع الطلب:</strong> <span dir="ltr">${escapeHtml(payload.applicationId)}</span></p>
+        <p style="margin:4px 0;"><strong>الخدمة المختارة:</strong> ${escapeHtml(payload.serviceTitleAr)}</p>
+        <p style="margin:4px 0;"><strong>وسيلة التواصل المسجلة:</strong> <span dir="ltr">${escapeHtml(payload.whatsapp)}</span></p>
+      </div>
+
+      <p style="margin:0 0 14px;font-size:13px;color:#475569;">
+        ملاحظة: لا يتم تأكيد الحجز أو تحصيل أي رسوم قبل مراجعة الطلب والتواصل المباشر معك لتثبيت الموعد وإرسال تعليمات الدفع المعتمدة.
+      </p>
+
+      <p style="margin-top:20px;font-size:13px;color:#475569;">
+        مع أطيب التحيات،<br/>
+        <strong>م. شريف السعيد</strong><br/>
+        مدرب العمل الحر وتطوير المسار المهني
+      </p>
+    </div>
+  `;
+
+  const text = [
+    `أهلاً ${payload.fullName}،`,
+    `وصلتنا رسالتك وطلبك الخاص بخدمة (${payload.serviceTitleAr}) بنجاح.`,
+    `رقم مرجع الطلب: ${payload.applicationId}`,
+    `سيقوم المهندس شريف السعيد بمراجعة طلبك والرد عليك في أقرب وقت ممكن عبر الواتساب أو البريد الإلكتروني لتحديد الموعد والخطوات التالية.`,
+    `مع تحياتي، م. شريف السعيد`,
+  ].join('\n\n');
 
   return { subject, html, text };
 }
@@ -407,6 +460,62 @@ async function startServer() {
 
     runtimeNotificationEmailOverride = nextEmail;
     res.json({ ok: true, recipientMasked: maskEmail(nextEmail) });
+  });
+
+  // Protected admin route: send a test notification email to verify SMTP / Resend configuration
+  app.post('/api/admin/test-email', async (req: Request, res: Response) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ ok: false, emailSent: false, error: authCheck.error });
+      return;
+    }
+
+    const cfg = getEmailProviderConfig();
+    if (!cfg.configured) {
+      res.json({
+        ok: false,
+        emailSent: false,
+        configured: false,
+        provider: null,
+        error: 'خدمة البريد غير مهيأة بعد. أضف RESEND_API_KEY أو بيانات SMTP في Secrets أولاً.',
+      });
+      return;
+    }
+
+    const result = await dispatchEmail({
+      to: [cfg.recipient],
+      subject: 'رسالة اختبار إشعارات البريد — منصة تدريب م. شريف السعيد',
+      html: `
+        <div dir="rtl" style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#ffffff;color:#0f172a;text-align:right;line-height:1.7;">
+          <h2 style="margin:0 0 10px;color:#0f172a;">تم تفعيل إشعارات البريد بنجاح</h2>
+          <p style="margin:0 0 10px;font-size:14px;color:#334155;">هذه رسالة اختبار تلقائية من لوحة تحكم المدرب للتأكد من جاهزية إرسال:</p>
+          <ul style="font-size:14px;color:#334155;padding-right:18px;">
+            <li>إشعارات التسجيل الجديد إلى بريدك (<span dir="ltr">${escapeHtml(cfg.recipient)}</span>).</li>
+            <li>رسائل استلام الطلب التلقائية للطلاب عند التسجيل.</li>
+            <li>رسائل تأكيد الحجز وتعليمات الدفع بعد مراجعتك.</li>
+          </ul>
+        </div>
+      `,
+      text: `تم تفعيل إشعارات البريد بنجاح لبريد المدرب (${cfg.recipient}).`,
+    });
+
+    if (!result.ok) {
+      res.status(502).json({
+        ok: false,
+        emailSent: false,
+        configured: true,
+        error: result.error,
+      });
+      return;
+    }
+
+    res.json({
+      ok: true,
+      emailSent: true,
+      configured: true,
+      provider: result.provider,
+      recipientMasked: maskEmail(cfg.recipient),
+    });
   });
 
   // Public application alert notification to instructor
@@ -515,6 +624,8 @@ async function startServer() {
       res.json({
         ok: true,
         emailSent: false,
+        instructorEmailSent: false,
+        studentEmailSent: false,
         configured: false,
         provider: null,
         message: 'Application saved in database. Email notification service is not configured yet.',
@@ -522,21 +633,37 @@ async function startServer() {
       return;
     }
 
-    const { subject, html, text } = formatApplicationEmail(payload);
-    const result = await dispatchEmail({
-      to: [cfg.recipient],
-      replyTo: payload.email,
-      subject,
-      html,
-      text,
-    });
+    const instructorEmail = formatApplicationEmail(payload);
+    const studentEmail = formatStudentAcknowledgmentEmail(payload);
 
-    if (!result.ok) {
+    const [instructorResult, studentResult] = await Promise.all([
+      dispatchEmail({
+        to: [cfg.recipient],
+        replyTo: payload.email,
+        subject: instructorEmail.subject,
+        html: instructorEmail.html,
+        text: instructorEmail.text,
+      }),
+      dispatchEmail({
+        to: [payload.email],
+        replyTo: cfg.recipient,
+        subject: studentEmail.subject,
+        html: studentEmail.html,
+        text: studentEmail.text,
+      }),
+    ]);
+
+    const instructorEmailSent = instructorResult.ok;
+    const studentEmailSent = studentResult.ok;
+
+    if (!instructorEmailSent && !studentEmailSent) {
       res.status(502).json({
         ok: false,
         emailSent: false,
-        configured: result.configured,
-        error: result.error,
+        instructorEmailSent: false,
+        studentEmailSent: false,
+        configured: true,
+        error: !instructorResult.ok ? instructorResult.error : 'Failed to send notification emails.',
       });
       return;
     }
@@ -544,9 +671,13 @@ async function startServer() {
     recentSubmissions.set(dedupeKey, now);
     res.json({
       ok: true,
-      emailSent: true,
+      emailSent: instructorEmailSent,
+      instructorEmailSent,
+      studentEmailSent,
       configured: true,
-      provider: result.provider,
+      provider: cfg.provider,
+      ...(!instructorResult.ok ? { instructorEmailError: instructorResult.error } : {}),
+      ...(!studentResult.ok ? { studentEmailError: studentResult.error } : {}),
     });
   });
 

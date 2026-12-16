@@ -110,7 +110,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [submittedResult, setSubmittedResult] = useState<{
     applicationId: string;
     serviceName: string;
-    emailSent: boolean;
+    studentEmail: string;
+    instructorEmailSent: boolean;
+    studentEmailSent: boolean;
     emailConfigured: boolean;
   } | null>(null);
 
@@ -249,8 +251,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       return;
     }
 
-    // Trigger real backend email notification
-    let emailSent = false;
+    // Trigger real backend email notifications (instructor alert + student acknowledgment)
+    let instructorEmailSent = false;
+    let studentEmailSent = false;
     let emailConfigured = false;
     try {
       const resp = await fetch('/api/notify-application', {
@@ -263,8 +266,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         }),
       });
       if (resp.ok) {
-        const data = (await resp.json()) as { emailSent?: boolean; configured?: boolean };
-        emailSent = Boolean(data.emailSent);
+        const data = (await resp.json()) as {
+          emailSent?: boolean;
+          instructorEmailSent?: boolean;
+          studentEmailSent?: boolean;
+          configured?: boolean;
+        };
+        instructorEmailSent = Boolean(data.instructorEmailSent ?? data.emailSent);
+        studentEmailSent = Boolean(data.studentEmailSent);
         emailConfigured = Boolean(data.configured);
       }
     } catch {
@@ -275,7 +284,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     setSubmittedResult({
       applicationId,
       serviceName: activeService.nameAr,
-      emailSent,
+      studentEmail: payload.email,
+      instructorEmailSent,
+      studentEmailSent,
       emailConfigured,
     });
   };
@@ -424,29 +435,42 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <CheckCircle2 className="w-8 h-8 text-teal-700 shrink-0 mt-0.5" />
                 <div>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-2">
-                    تم استلام طلبك بنجاح
+                    وصلتنا رسالتك وطلبك بنجاح
                   </h3>
                   <p className="text-base text-slate-700 leading-relaxed">
                     شكراً لتواصلك مع المهندس شريف السعيد. تم تسجيل طلبك الخاص بخدمة{' '}
-                    <strong className="text-slate-900">{submittedResult.serviceName}</strong>، وسيتم مراجعة بياناتك والتواصل معك قريباً عبر الواتساب أو البريد الإلكتروني لمناقشة التفاصيل وتأكيد المواعيد النهائية.
+                    <strong className="text-slate-900">{submittedResult.serviceName}</strong>، وسنرد عليك في أقرب وقت ممكن عبر الواتساب أو البريد الإلكتروني لمراجعة التفاصيل وتأكيد المواعيد النهائية.
                   </p>
                 </div>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6 text-sm text-slate-700 space-y-1.5">
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6 text-sm text-slate-700 space-y-2">
                 <p>
                   رقم مرجع الطلب:{' '}
                   <span className="font-mono-num font-semibold text-slate-900">
                     {submittedResult.applicationId}
                   </span>
                 </p>
-                <p className="text-xs text-slate-600">
-                  {submittedResult.emailSent
-                    ? 'تم إرسال إشعار فوري ببيانات الطلب إلى بريد المدرب.'
-                    : submittedResult.emailConfigured
-                    ? 'تم حفظ الطلب بنجاح في قاعدة البيانات؛ وتعذر إرسال البريد التنبيهي لحظياً، لكن الطلب ظاهر للمدرب في لوحة التحكم.'
-                    : 'تم حفظ الطلب بنجاح في قاعدة البيانات وسيظهر للمدرب مباشرة في لوحة التحكم.'}
-                </p>
+                {submittedResult.emailConfigured ? (
+                  <div className="text-xs text-slate-600 space-y-1">
+                    <p>
+                      • إشعار المدرب:{' '}
+                      {submittedResult.instructorEmailSent
+                        ? 'تم إرسال إشعار فوري للمدرب بوجود تسجيل جديد.'
+                        : 'تعذر إرسال البريد التنبيهي للمدرب لحظياً، لكن طلبك محفوظ ويظهر مباشرة في لوحة التحكم.'}
+                    </p>
+                    <p>
+                      • رسالة تأكيد للطالب ({submittedResult.studentEmail}):{' '}
+                      {submittedResult.studentEmailSent
+                        ? 'تم إرسال رسالة إلى بريدك الإلكتروني تؤكد استلام طلبك.'
+                        : 'تعذر إرسال رسالة التأكيد التلقائية إلى بريدك لحظياً، لكن طلبك مسجل وسنتواصل معك قريباً.'}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-600">
+                    تم حفظ الطلب بنجاح في قاعدة البيانات وسيظهر للمدرب مباشرة في لوحة التحكم للرد عليك في أقرب وقت.
+                  </p>
+                )}
               </div>
 
               <button
